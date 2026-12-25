@@ -1,0 +1,32 @@
+# Sanitized S-UI Docker Compose template (verified for alireza7/s-ui:1.7.0)
+# Usage:
+#   Default (443):            docker compose up -d
+#   Nginx-avoidance (8443):   SUI_VLESS_PORT=8443 docker compose up -d
+#
+# Security:
+#   - The S-UI web panel port is strictly bound to 127.0.0.1:2095:2095.
+#   - Access the panel exclusively through an SSH local port forward:
+#       ssh -N -L 2095:127.0.0.1:2095 <user>@<server-ip>
+#   - Change the initial admin credentials immediately on first login.
+
+services:
+  s-ui:
+    image: alireza7/s-ui:1.7.0
+    container_name: s-ui
+    hostname: "s-ui"
+    restart: unless-stopped
+    tty: true
+    ports:
+      # Web management panel: loopback-only binding (never expose 2095 publicly)
+      - "127.0.0.1:2095:2095"
+      # VLESS + Reality inbound port (default 443:443; set SUI_VLESS_PORT=8443 if 443 is occupied)
+      - "${SUI_VLESS_PORT:-443}:${SUI_VLESS_PORT:-443}"
+    volumes:
+      - "./db:/app/db"
+      - "./cert:/app/cert"
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 2095 || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s

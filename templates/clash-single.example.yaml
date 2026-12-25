@@ -1,0 +1,78 @@
+# Sanitized single-node Clash Verge Rev (Mihomo) VLESS + Reality example profile
+# All IPv4 addresses (RFC 5737), UUIDs, Reality public-keys, and short-ids below are placeholders.
+# Replace them via scripts/build_clash_profile.py before importing into Clash Verge Rev.
+
+mixed-port: 7890
+allow-lan: false
+mode: rule
+log-level: info
+ipv6: false
+unified-delay: true
+tcp-concurrent: true
+
+dns:
+  enable: true
+  ipv6: false
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/16
+  default-nameserver:
+    - 223.5.5.5
+    - 119.29.29.29
+  nameserver:
+    - https://dns.alidns.com/dns-query
+    - https://doh.pub/dns-query
+  fallback:
+    - https://1.1.1.1/dns-query
+    - https://8.8.8.8/dns-query
+  fallback-filter:
+    geoip: true
+    geoip-code: CN
+
+proxies:
+  - name: "GCP-Primary-Reality"
+    type: vless
+    server: 203.0.113.10
+    port: 443
+    uuid: 00000000-0000-4000-8000-000000000001
+    network: tcp
+    tls: true
+    udp: true
+    flow: xtls-rprx-vision
+    servername: www.microsoft.com
+    client-fingerprint: chrome
+    reality-opts:
+      public-key: REPLACE_WITH_YOUR_REALITY_PUBLIC_KEY_43CHAR
+      short-id: "0123456789abcdef"
+
+proxy-groups:
+  - name: "PROXY"
+    type: select
+    proxies:
+      - "Fallback"
+      - "Auto"
+      - "GCP-Primary-Reality"
+      - "DIRECT"
+
+  - name: "Fallback"
+    type: fallback
+    url: "https://www.gstatic.com/generate_204"
+    interval: 120
+    timeout: 5000
+    proxies:
+      - "GCP-Primary-Reality"
+
+  - name: "Auto"
+    type: url-test
+    url: "https://www.gstatic.com/generate_204"
+    interval: 300
+    tolerance: 50
+    proxies:
+      - "GCP-Primary-Reality"
+
+rules:
+  - IP-CIDR,127.0.0.0/8,DIRECT,no-resolve
+  - IP-CIDR,10.0.0.0/8,DIRECT,no-resolve
+  - IP-CIDR,172.16.0.0/12,DIRECT,no-resolve
+  - IP-CIDR,192.168.0.0/16,DIRECT,no-resolve
+  - GEOIP,CN,DIRECT
+  - MATCH,PROXY

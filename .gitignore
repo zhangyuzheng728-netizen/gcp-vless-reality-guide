@@ -1,0 +1,27 @@
+# Local secrets, real configs, and generated artifacts
+.local_*
+*.secret.*
+generated_*.yaml
+generated_*.yml
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.db
+*.sqlite
+*.sqlite3
+
+# Python caches & virtual environments
+__pycache__/
+.pytest_cache/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# Local tooling / OS artifacts
+.agent_team/
+.DS_Store
+Thumbs.db
